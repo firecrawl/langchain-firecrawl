@@ -3,10 +3,9 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/langchain-firecrawl?label=%20)](https://pypi.org/project/langchain-firecrawl/#history)
 [![PyPI - License](https://img.shields.io/pypi/l/langchain-firecrawl)](https://opensource.org/licenses/MIT)
 
-This package contains the LangChain integration with [Firecrawl](https://www.firecrawl.dev),
-an API that turns websites into clean, LLM-ready data. It lets you scrape, crawl,
-map, extract structured data from, and search the web — as a document loader or
-as agent tools.
+This package connects LangChain to [Firecrawl](https://www.firecrawl.dev), the
+knowledge infrastructure to make your agents smarter. Use it to search, scrape,
+crawl and map the web, as a document loader or as agent tools.
 
 ## Quick Install
 
