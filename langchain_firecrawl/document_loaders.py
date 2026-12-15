@@ -188,7 +188,7 @@ class FirecrawlLoader(BaseLoader):
         self.firecrawl = create_client(api_key=api_key, api_url=api_url)
         self.url = url or ""
         self.mode = mode
-        self.params = params or {}
+        self.params = dict(params) if params else {}
         if query is not None:
             self.params["query"] = query
 

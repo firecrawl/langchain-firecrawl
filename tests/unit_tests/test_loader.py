@@ -135,3 +135,32 @@ def test_query_required_for_search(mock_client: MagicMock) -> None:
     """A query is required for search mode."""
     with pytest.raises(ValueError, match="Query must be provided"):
         FirecrawlLoader(mode="search")
+
+
+def test_init_does_not_mutate_caller_params(mock_client: MagicMock) -> None:
+    """Passing `query` must not write into the caller's `params` dict."""
+    params: dict[str, Any] = {"limit": 3}
+    loader = FirecrawlLoader(mode="search", query="example", params=params)
+
+    assert params == {"limit": 3}
+    assert loader.params == {"limit": 3, "query": "example"}
+
+
+def test_search_loaders_sharing_params_keep_own_query(
+    mock_client: MagicMock,
+) -> None:
+    """Reusing one non-empty `params` dict must not leak queries across loaders."""
+    mock_client.search.return_value = SimpleNamespace(web=None, news=None, images=None)
+    shared: dict[str, Any] = {"limit": 3}
+    first = FirecrawlLoader(mode="search", query="first", params=shared)
+    second = FirecrawlLoader(mode="search", query="second", params=shared)
+
+    assert first.params["query"] == "first"
+    assert second.params["query"] == "second"
+    assert "query" not in shared
+
+    list(first.lazy_load())
+    list(second.lazy_load())
+    queries = [c.kwargs["query"] for c in mock_client.search.call_args_list]
+    assert queries == ["first", "second"]
+    assert all(c.kwargs["limit"] == 3 for c in mock_client.search.call_args_list)
